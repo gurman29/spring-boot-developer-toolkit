@@ -66,6 +66,20 @@ class ToolkitAutoConfigurationIntegrationTest {
     }
 
     @Test
+    void restoresAnExistingMdcValueAfterTheRequest() throws Exception {
+        MDC.put(CorrelationIdFilter.MDC_KEY, "outer-request");
+        try {
+            mockMvc.perform(get("/test/context")
+                            .header(CorrelationIdFilter.HEADER_NAME, "inner-request"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string("inner-request"));
+            org.junit.jupiter.api.Assertions.assertEquals("outer-request", MDC.get(CorrelationIdFilter.MDC_KEY));
+        } finally {
+            MDC.remove(CorrelationIdFilter.MDC_KEY);
+        }
+    }
+
+    @Test
     void generatesAnIdWhenIncomingHeaderIsInvalid() throws Exception {
         mockMvc.perform(get("/test/context")
                         .header(CorrelationIdFilter.HEADER_NAME, "not a safe id"))
