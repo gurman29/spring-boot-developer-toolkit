@@ -38,7 +38,7 @@ The auto-configured `CorrelationIdFilter`:
 - Adds the resolved ID to the response header.
 - Places the ID in SLF4J MDC under `correlationId` while the request is running.
 - Logs the HTTP method, path, response status, and elapsed time.
-- Clears the MDC value in a `finally` block so it is not carried into another request on a pooled thread.
+- Restores the previous MDC value (or removes the key when none existed) in a `finally` block so request context does not leak across pooled threads.
 
 Request bodies, query strings, authorization headers, and cookies are not logged.
 
@@ -94,7 +94,7 @@ The group ID is `io.github.gurman29` and the current version is `0.1.0-SNAPSHOT`
 - [x] Spring Boot auto-configuration and exception handling
 - [x] Correlation IDs and request summary logging
 - [x] Java 17 GitHub Actions build
-- [ ] Add more integration and edge-case tests
+- [x] Add integration and edge-case tests for correlation-ID handling
 - [ ] Document configuration and customization options
 - [ ] Assess Redis-backed rate limiting as a separate module
 - [ ] Review compatibility and publish a stable release
