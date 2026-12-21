@@ -14,10 +14,10 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Adds a safe correlation ID to each servlet request, response and log entry.
+ * Adds a validated correlation ID to each servlet request, response and log entry.
  *
  * <p>Incoming IDs are accepted only when they contain 1-128 ASCII letters,
- * digits, dots, underscores or hyphens. Invalid or missing IDs are replaced
+ * digits, dots, underscores or hyphens. Missing or invalid IDs are replaced
  * with a generated UUID.</p>
  */
 public class CorrelationIdFilter extends OncePerRequestFilter {
@@ -32,6 +32,7 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String correlationId = resolveCorrelationId(request.getHeader(HEADER_NAME));
+        String previousMdcValue = MDC.get(MDC_KEY);
         long startedAt = System.nanoTime();
 
         MDC.put(MDC_KEY, correlationId);
@@ -44,7 +45,12 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
             log.info("correlationId={} method={} path={} status={} durationMs={}",
                     correlationId, request.getMethod(), request.getRequestURI(),
                     response.getStatus(), durationMs);
-            MDC.remove(MDC_KEY);
+
+            if (previousMdcValue == null) {
+                MDC.remove(MDC_KEY);
+            } else {
+                MDC.put(MDC_KEY, previousMdcValue);
+            }
         }
     }
 
