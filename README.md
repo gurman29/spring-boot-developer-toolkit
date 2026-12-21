@@ -1,6 +1,6 @@
 # Spring Boot Developer Toolkit
 
-Reusable backend components for Spring Boot applications. Targets Java 17 and Spring Boot 3.
+Reusable backend components for Spring Boot applications. Targets Java 17 and Spring Boot 4.2.1.
 
 > **Status:** early development (0.1.0-SNAPSHOT). APIs may change before a stable release.
 
